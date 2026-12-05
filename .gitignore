@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+trabajo/
+visor_*/
+*.mp4
+*.gif

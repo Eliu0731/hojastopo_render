@@ -1,0 +1,119 @@
+{
+ "6073 III": {
+  "_nota": "Manabao (ed. 1999, datum WGS84). Cotas leídas en la hoja impresa.",
+  "excluir": [
+   "Pico Duarte"
+  ],
+  "extras": [
+   {
+    "n": "Pico Duarte",
+    "lon": -70.99608,
+    "lat": 19.02318,
+    "z": 3087,
+    "s": "hoja"
+   }
+  ],
+  "renombrar": {
+   "Loma El Alto de Canela": "El Alto de Canela"
+  },
+  "alturas": {
+   "Loma La Rucilla": 3038,
+   "Pico del Yaque": 2761,
+   "Loma de la Mina": 2485,
+   "Loma El Mortero": 2325,
+   "Loma Quemada": 2203,
+   "El Alto de Canela": 2173,
+   "Sierra Atravesada": 1955,
+   "Loma Pino del Rayo": 1887,
+   "Loma Prieta": 1831,
+   "Loma El Toro": 1725,
+   "Loma Alto de la Bandera": 1696,
+   "Loma de los Muertos": 1622,
+   "Loma de los Plátanos": 1476
+  },
+  "minimo": {
+   "z": 690,
+   "s": "hoja"
+  },
+  "pueblos_incluir": [
+   "Manabao",
+   "Mata de Limón",
+   "El Paso de la Perra",
+   "Los Dajaos",
+   "El Tetero",
+   "Pino del Rayo",
+   "Pajarito",
+   "La Paloma",
+   "Los Montazos",
+   "El Alto"
+  ],
+  "renombrar_pueblos": {
+   "El Paso de la Perra": "Raso de La Perra"
+  },
+  "excluir_pueblos": [
+   "La Ciénaga"
+  ],
+  "n_pueblos": 9
+ },
+ "6073 II": {
+  "_nota": "Jarabacoa (ed. 1988, datum NAD27). Cotas y nombres leídos en la hoja impresa.",
+  "renombrar": {
+   "Loma del Guano": "Loma El Guano",
+   "Loma de la Cana": "Loma de la Caña",
+   "Loma de la Sal": "Loma La Sal",
+   "Loma del Casabito": "Loma Casabito",
+   "Loma de la Peña": "Loma La Peña"
+  },
+  "alturas": {
+   "Alto de los Tiestos Viejos": 1730,
+   "Loma La Golondrina": 1565,
+   "Loma Mogote de Pinar Quemado": 1521,
+   "Loma de la Plaza Grande": 1542,
+   "Loma Altar": 1453,
+   "Loma El Guano": 1455,
+   "Loma de la Caña": 1445,
+   "Loma El Col": 1341,
+   "El Mogotico": 1342,
+   "Alto de Masipedro": 1228,
+   "Loma La Meseta": 1220,
+   "El Alto de Don Diego": 1012
+  },
+  "extras": [
+   {
+    "n": "La Pared Mala",
+    "lon": -70.6856,
+    "lat": 19.03614,
+    "z": 1713,
+    "s": "DEM"
+   },
+   {
+    "n": "Loma Angosta",
+    "lon": -70.73389,
+    "lat": 19.09326,
+    "z": 1194,
+    "s": "DEM"
+   },
+   {
+    "n": "Loma La Guajaca",
+    "lon": -70.72649,
+    "lat": 19.089,
+    "z": 1197,
+    "s": "hoja"
+   },
+   {
+    "n": "Loma Los Días",
+    "lon": -70.50441,
+    "lat": 19.11321,
+    "z": 1050,
+    "s": "DEM"
+   },
+   {
+    "n": "Firme La Sal",
+    "lon": -70.56469,
+    "lat": 19.08364,
+    "z": 1446,
+    "s": "hoja"
+   }
+  ]
+ }
+}
