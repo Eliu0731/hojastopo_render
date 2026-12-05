@@ -64,7 +64,7 @@ footer{position:fixed;left:0;right:0;bottom:7px;text-align:center;font-size:9px;
   <div class="g tl"><span class="tick on" id="t0">1988</span><input id="ed" type="range" min="0" max="100" value="0" aria-label="Edición"><span class="tick" id="t1">Actual</span></div>
   <div class="g"><span>Color</span><input id="co" class="corto" type="range" min="0" max="100" value="40" aria-label="Color por altura"></div>
   <div class="g"><span>Relieve</span><input id="ex" class="corto" type="range" min="10" max="50" value="26" aria-label="Exageración vertical"><span id="exv">2,6×</span></div>
-  <button id="bn" class="on">Cumbres</button><button id="bp" class="on">Pueblos</button><button id="br" class="on">Ríos</button><button id="rst">Vista general</button>
+  <button id="bn" class="on">Cumbres</button><button id="bp" class="on">Pueblos</button><button id="br" class="on">Ríos</button><button id="rst">Vista general</button><button id="fs" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
 </div>
 <footer id="cr"></footer>
 <div id="carga">CARGANDO EL TERRENO…</div>
@@ -81,13 +81,14 @@ footer{position:fixed;left:0;right:0;bottom:7px;text-align:center;font-size:9px;
 <script>
 (async function(){
 const $=s=>document.querySelector(s);
-const datos=await (await fetch('datos.json')).json();
+const AS=n=>(window.__INLINE&&window.__INLINE[n])||n;   // en la versión de un solo archivo los datos van incrustados
+const datos=await (await fetch(AS('datos.json'))).json();
 const Q=new URLSearchParams(location.search); const NP=Q.has('picos')?+Q.get('picos'):7, SEG=+Q.get('seg')||2.1, DUR=+Q.get('dur')||0;
 if(Q.get('ui')==='0')document.body.classList.add('video');
 document.title=(datos.titulo||'Terreno')+' · terreno de papel'; $('#tt').textContent=datos.linea||'TERRENO DE PAPEL'; $('#ti').textContent=(datos.titulo||'').toUpperCase(); $('#ts').textContent=datos.sub||''; $('#cr').textContent=datos.credito||'';
 if(datos.a1988)$('#t0').textContent=datos.a1988;
 // ---- DEM (PNG: R alto, G bajo, en decímetros) ----
-const bmp=await createImageBitmap(await (await fetch('dem.png')).blob());
+const bmp=await createImageBitmap(await (await fetch(AS('dem.png'))).blob());
 const cv=document.createElement('canvas'); cv.width=bmp.width; cv.height=bmp.height; const cx=cv.getContext('2d'); cx.drawImage(bmp,0,0);
 const px=cx.getImageData(0,0,cv.width,cv.height).data; const NW=cv.width, NH=cv.height;
 const dem=new Float32Array(NW*NH); for(let i=0;i<NW*NH;i++) dem[i]=(px[i*4]*256+px[i*4+1])/10+(datos.doff||0);
@@ -107,7 +108,7 @@ const sol=new THREE.DirectionalLight(0xfff0d8,0.82); sol.position.set(-20,16,24)
 const sc=sol.shadow.camera; sc.left=-20; sc.right=20; sc.top=20; sc.bottom=-20; sc.near=1; sc.far=100; sol.shadow.bias=-0.0005; sol.shadow.normalBias=0.04; scene.add(sol);
 // ---- material con mezcla: edición (1988 ↔ actual) y color por altura ----
 const tl=new THREE.TextureLoader(); const ld=u=>new Promise((ok,er)=>tl.load(u,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();ok(t)},undefined,er));
-const [tA,tB]=await Promise.all([ld('topo1988.jpg'),ld('actual.jpg')]);
+const [tA,tB]=await Promise.all([ld(AS('topo1988.jpg')),ld(AS('actual.jpg'))]);
 const uni={uTex2:{value:tB},uMix:{value:0},uTint:{value:.4}};
 const mat=new THREE.MeshStandardMaterial({map:tA,roughness:.9,metalness:0});
 mat.onBeforeCompile=sh=>{Object.assign(sh.uniforms,uni);
@@ -198,6 +199,10 @@ function pasoVuelo(){const s=vuelo.fijo!==null?vuelo.fijo:(performance.now()-vue
   cam.position.copy(vuelo.cp.getPoint(f)); const tg=vuelo.ct.getPoint(f); ctl.target.copy(tg); cam.lookAt(tg);
   const k=Math.round(f*(vuelo.stop.length-1)); const i=vuelo.stop[Math.min(k,vuelo.stop.length-1)]; const n=i>=0?vuelo.orden[i]:null; activa=n;
   if(n){cap.innerHTML=(n.tipo==='min'?'Punto más bajo':n.n)+'<small>'+fmt(n.m)+' M · '+n.src.toUpperCase()+(n.tipo==='max'?' · MÁXIMA':n.tipo==='min'?' · MÍNIMA':'')+'</small>'; cap.classList.add('v');} else cap.classList.remove('v');}
+const pc=()=>{const d=document; if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d);} else {const e=d.documentElement; (e.requestFullscreen||e.webkitRequestFullscreen||(()=>{})).call(e);}};
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#fs').style.display='none';
+$('#fs').onclick=pc; addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)pc();});
+document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'⛶ Salir':'⛶ Pantalla completa';});
 $('#rst').onclick=()=>{if(vuelo)detenerVuelo(); cam.position.copy(HOME.p); ctl.target.copy(HOME.t); ctl.update();};
 // ---- bucle ----
 function tam(){const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.fov=w<h?52:32; cam.updateProjectionMatrix(); if(comp){comp.setSize(w,h);}}

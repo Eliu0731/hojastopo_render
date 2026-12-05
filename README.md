@@ -12,6 +12,7 @@ Abre el notebook con el botón, cambia `HOJA` y ejecuta de arriba abajo. El prop
 - `pipeline.py` → `preparar(hoja)`: descarga y georreferencia la hoja (GeoPDF/LGIDict, NAD27→WGS84), recorta el marco, baja el relieve (AWS Terrarium),
   crea la imagen «actual» (tinte por altura + sombras + curvas), elige cumbres con GeoNames, trae **pueblos y ríos principales** (OpenStreetMap vía Overpass + GeoNames) y escribe la carpeta del visor.
 - `plantilla/index.html` → visor three.js (control de edición 1988↔actual, color por altura, relieve, notas con nombre y altura, ríos dibujados sobre el relieve, pueblos, botones Cumbres/Pueblos/Ríos, vuelo guiado).
+- `html_unico.py` → `html_unico(visor)`: convierte el visor en UN solo `.html` (datos, imágenes y three.js incrustados) que se abre con doble clic, sin conexión, con botón/tecla F de pantalla completa.
 - `export_video.py` → `exportar_vuelo(visor)`: graba el vuelo cuadro a cuadro con Chromium sin pantalla y lo codifica con ffmpeg (MP4 y/o GIF).
 - `catalogo_utexas.py`, `georef_hoja.py`: catálogo de hojas y georreferenciación.
 
