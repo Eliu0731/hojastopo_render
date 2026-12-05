@@ -4,7 +4,9 @@ Funciona con las **121 hojas** de la República Dominicana (serie E733, NIMA/DMA
 ![Jarabacoa](docs/vista_jarabacoa.png)
 
 ## En Google Colab
-Abre `terreno_papel_colab.ipynb`, sube `terreno_papel_colab.zip` cuando lo pida, cambia `HOJA` y ejecuta de arriba abajo.
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Eliu0731/hojastopo_render/blob/main/terreno_papel_colab.ipynb)
+
+Abre el notebook con el botón, cambia `HOJA` y ejecuta de arriba abajo. El propio notebook descarga el código de este repositorio (no hay que subir ningún zip).
 
 ## Qué hace cada archivo
 - `pipeline.py` → `preparar(hoja)`: descarga y georreferencia la hoja (GeoPDF/LGIDict, NAD27→WGS84), recorta el marco, baja el relieve (AWS Terrarium),
