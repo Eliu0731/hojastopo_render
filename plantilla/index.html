@@ -30,12 +30,16 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:ui-monospace,SFMono-R
 .nota.pueblo.c1 .caja{font-size:15px} .nota.pueblo.c2 .caja,.nota.pueblo.c3 .caja{font-size:12.5px} .nota.pueblo.c4 .caja{font-size:10.5px;letter-spacing:.12em}
 .nota.rio .caja{bottom:4px;font:italic 600 12.5px Georgia,'Times New Roman',serif;letter-spacing:.07em;color:#165c8a;
   text-shadow:0 0 3px #f6efd9,0 0 3px #f6efd9,0 0 6px #f6efd9,0 0 9px rgba(246,239,217,.95)}
-.video #barra{display:none}.video *{transition:none!important}
+.video #barra,.video #mostrar{display:none}.video *{transition:none!important}
 header{position:fixed;left:18px;top:14px;pointer-events:none}
 header .t{font-size:10.5px;letter-spacing:.2em;color:var(--ink2)}
 header h1{margin:3px 0 0;font:600 38px/1 Georgia,'Times New Roman',serif;letter-spacing:.1em}
 header .s{margin-top:5px;font:italic 13px Georgia,serif;color:var(--ink2)}
 #barra{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);width:min(1080px,calc(100% - 16px));background:var(--card);border-radius:30px;padding:8px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 28px rgba(0,0,0,.2),inset 0 0 0 1px rgba(255,255,255,.35);backdrop-filter:blur(8px)}
+#barra{transition:transform .35s ease,opacity .3s}
+#barra.oculta{transform:translate(-50%,calc(100% + 60px));opacity:0;pointer-events:none}
+#mostrar{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);display:none;z-index:5;box-shadow:0 4px 16px rgba(0,0,0,.2);background:var(--card);backdrop-filter:blur(8px)}
+#mostrar.v{display:block}
 #barra .g{display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--ink2);min-width:0}
 #barra .tl{flex:1 1 230px}
 #barra input[type=range]{width:100%;min-width:60px;accent-color:var(--acc);height:18px}
@@ -59,12 +63,13 @@ footer{position:fixed;left:0;right:0;bottom:7px;text-align:center;font-size:9px;
 <div id="notas"></div>
 <header><div class="t" id="tt"></div><h1 id="ti"></h1><div class="s" id="ts"></div></header>
 <div id="cap"></div>
+<button id="mostrar" title="Mostrar controles (tecla H)">▴ Controles</button>
 <div id="barra">
   <button id="vuelo">▶ Vuelo guiado</button>
   <div class="g tl"><span class="tick on" id="t0">1988</span><input id="ed" type="range" min="0" max="100" value="0" aria-label="Edición"><span class="tick" id="t1">Actual</span></div>
   <div class="g"><span>Color</span><input id="co" class="corto" type="range" min="0" max="100" value="40" aria-label="Color por altura"></div>
   <div class="g"><span>Relieve</span><input id="ex" class="corto" type="range" min="10" max="50" value="26" aria-label="Exageración vertical"><span id="exv">2,6×</span></div>
-  <button id="bn" class="on">Cumbres</button><button id="bp" class="on">Pueblos</button><button id="br" class="on">Ríos</button><button id="rst">Vista general</button><button id="fs" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button>
+  <button id="bn" class="on">Cumbres</button><button id="bp" class="on">Pueblos</button><button id="br" class="on">Ríos</button><button id="rst">Vista general</button><button id="fs" title="Pantalla completa (tecla F)">⛶ Pantalla completa</button><button id="ocultar" title="Ocultar controles (tecla H)">▾ Ocultar</button>
 </div>
 <footer id="cr"></footer>
 <div id="carga">CARGANDO EL TERRENO…</div>
@@ -203,6 +208,10 @@ const pc=()=>{const d=document; if(d.fullscreenElement||d.webkitFullscreenElemen
 if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))$('#fs').style.display='none';
 $('#fs').onclick=pc; addEventListener('keydown',e=>{if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)pc();});
 document.addEventListener('fullscreenchange',()=>{$('#fs').textContent=document.fullscreenElement?'⛶ Salir':'⛶ Pantalla completa';});
+const barra=$('#barra'), bmos=$('#mostrar');
+const verBarra=v=>{barra.classList.toggle('oculta',!v); bmos.classList.toggle('v',!v);};
+$('#ocultar').onclick=()=>verBarra(false); bmos.onclick=()=>verBarra(true);
+addEventListener('keydown',e=>{if((e.key==='h'||e.key==='H')&&!e.ctrlKey&&!e.metaKey&&!e.altKey)verBarra(barra.classList.contains('oculta'));});
 $('#rst').onclick=()=>{if(vuelo)detenerVuelo(); cam.position.copy(HOME.p); ctl.target.copy(HOME.t); ctl.update();};
 // ---- bucle ----
 function tam(){const w=innerWidth,h=innerHeight; R.setSize(w,h,false); cam.aspect=w/h; cam.fov=w<h?52:32; cam.updateProjectionMatrix(); if(comp){comp.setSize(w,h);}}
