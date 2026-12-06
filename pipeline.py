@@ -5,7 +5,7 @@
     carpeta = preparar(pdf="mi_hoja.pdf", titulo="Mi lugar", salida="visor")   # o con tu propio GeoPDF
 
 La carpeta resultante (index.html, datos.json, dem.png, topo1988.jpg, actual.jpg) es estática: se sirve tal cual (GitHub Pages)
-y es la que usa export_video.py para grabar el vuelo guiado.
+y es la que lee html_unico.py para crear el visor de un solo archivo.
 """
 import os, io, re, json, math, shutil, zipfile, urllib.request
 import numpy as np, cv2, rasterio, httpx

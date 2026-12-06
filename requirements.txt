@@ -4,4 +4,3 @@ pyproj
 httpx
 opencv-python-headless
 pillow
-playwright
