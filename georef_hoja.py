@@ -14,7 +14,7 @@ def leer_lgi(pdf):
     return d, p, np.array(reg), np.array(nl).reshape(-1, 2)
 
 def datum_hoja(pdf):
-    """Datum declarado en el GeoPDF: 'NAS' (NAD27, ediciones 1980s) o 'WGE' (WGS84, ediciones ~1999)."""
+    """Datum declarado en el GeoPDF: 'NAS' (NAD27, ediciones 1980s), "NAR" (NAD83≈WGS84, p. ej. Polo 1989) o "WGE" (WGS84, ediciones ~1999)."""
     d = fitz.open(pdf); o = d.xref_object(d[0].xref); i = o.index("/Projection", o.index("/Neatline"))
     m = re.search(r"/Datum\s*\((\w+)\)", o[i:]); return m.group(1) if m else "NAS"
 
@@ -30,7 +30,7 @@ def georef(pdf, salida, dpi=300, res=5.0):
     res_m = np.hypot(*(px @ A - reg[:, 2:4]).T); print("residuo registro: máx %.1f m, medio %.1f m" % (res_m.max(), res_m.mean()))
     dat = datum_hoja(pdf); print("datum de la hoja:", dat)
     wgs = CRS.from_epsg(32619)
-    nad27 = CRS.from_proj4("+proj=utm +zone=19 +ellps=clrk66 +towgs84=-3,142,183 +units=m +no_defs") if dat != "WGE" else wgs
+    nad27 = CRS.from_proj4("+proj=utm +zone=19 +ellps=clrk66 +towgs84=-3,142,183 +units=m +no_defs") if dat not in ("WGE", "NAR") else wgs
     T = Transformer.from_crs(wgs, nad27, always_xy=True)
     # marco (neatline) en UTM WGS84
     nlpx = np.c_[nl[:, 0] * s, (H - nl[:, 1]) * s, np.ones(len(nl))]; nlE = nlpx @ A
