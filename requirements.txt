@@ -4,3 +4,4 @@ pyproj
 httpx
 opencv-python-headless
 pillow
+scipy

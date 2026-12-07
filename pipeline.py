@@ -47,6 +47,39 @@ def dem_terrarium(b, res=30.0, z=13):
     return cv2.remap(mos, fx.astype(np.float32), fy.astype(np.float32), cv2.INTER_CUBIC).astype(np.float32)
 
 
+def _abrir_gem15(url, trabajo):
+    """COG remoto por /vsicurl/; si no se puede leer, baja la celda (~220 MB) al disco de trabajo."""
+    import gem15
+    try:
+        d = rasterio.open("/vsicurl/" + url); d.read(1, window=((0, 1), (0, 1))); return d
+    except Exception as e:
+        print("  lectura remota no disponible (", repr(e)[:70], "): se baja la celda"); return rasterio.open(gem15.descargar(url, os.path.join(trabajo, "gem15")))
+
+
+def dem_gem15(b, res=30.0, trabajo="trabajo"):
+    """DTM de 15 m de Google (GEM-15, CC BY 4.0, alturas ortométricas EGM96) en la rejilla UTM 19N del recorte b=(izq, abajo, der, arriba).
+    Lee solo la ventana de la hoja de las celdas de 1° del bucket público. Con res > 15 promedia (sin ruido); píxeles sin dato se rellenan con el vecino."""
+    import gem15
+    from rasterio.warp import reproject, Resampling
+    from rasterio.transform import from_origin
+    from scipy import ndimage as ndi
+    T = Transformer.from_crs(UTM, 4326, always_xy=True)
+    ll = [T.transform(x, y) for x in (b[0], b[2]) for y in (b[1], b[3])]
+    bbox = (min(p[0] for p in ll) - 0.001, min(p[1] for p in ll) - 0.001, max(p[0] for p in ll) + 0.001, max(p[1] for p in ll) + 0.001)
+    urls = gem15.fuentes(bbox); print("  GEM-15 (Google):", ", ".join(u.split("/gem-15/")[1] for u in urls))
+    w, h = int(round((b[2] - b[0]) / res)), int(round((b[3] - b[1]) / res)); tf = from_origin(b[0], b[3], (b[2] - b[0]) / w, (b[3] - b[1]) / h)
+    z = np.full((h, w), np.nan, np.float32); metodo = Resampling.average if res > 15 else Resampling.cubic
+    for u in urls:
+        zi = np.full((h, w), np.nan, np.float32)
+        with _abrir_gem15(u, trabajo) as s:
+            reproject(rasterio.band(s, 1), zi, dst_transform=tf, dst_crs=f"EPSG:{UTM}", resampling=metodo, src_nodata=(np.nan if s.nodata is None else s.nodata), dst_nodata=np.nan)
+        z = np.where(np.isnan(z), zi, z)
+    z[(z < -200) | (z > 4000)] = np.nan
+    if np.isnan(z).all(): raise RuntimeError("GEM-15 no cubre la hoja (todo sin dato)")
+    if np.isnan(z).any(): z = z[tuple(ndi.distance_transform_edt(np.isnan(z), return_distances=False, return_indices=True))]
+    return z.astype(np.float32)
+
+
 # ----------------------------------------------------------------------------- textura de la hoja
 def textura_hoja(tif, ancho=6144, realce=0.65):
     """Recorta el marco de la hoja (sin márgenes) y devuelve (imagen RGB, límites UTM del recorte)."""
@@ -247,7 +280,7 @@ def elegir_rios(osm, b, n=7, excluir=(), min_rio_km=2.5, min_arroyo_km=7.0, tol_
 
 # ----------------------------------------------------------------------------- principal
 def preparar(hoja=None, pdf=None, salida="visor", titulo=None, autor="", anio=None, n_picos=18, sep_km=1.7, extras=None, excluir=(),
-             ancho_tex=6144, res_dem=30.0, geonames=True, correcciones=True, alturas=None, renombrar=None, minimo=None, n_pueblos=10, n_rios=7, osm=True, pueblos_extra=None, excluir_pueblos=(), excluir_rios=(), linea="TERRENO DE PAPEL · REPÚBLICA DOMINICANA", trabajo="trabajo"):
+             ancho_tex=6144, res_dem=30.0, fuente_dem="gem15", geonames=True, correcciones=True, alturas=None, renombrar=None, minimo=None, n_pueblos=10, n_rios=7, osm=True, pueblos_extra=None, excluir_pueblos=(), excluir_rios=(), linea="TERRENO DE PAPEL · REPÚBLICA DOMINICANA", trabajo="trabajo"):
     os.makedirs(trabajo, exist_ok=True); os.makedirs(salida, exist_ok=True)
     info = {}
     if pdf is None:
@@ -266,7 +299,13 @@ def preparar(hoja=None, pdf=None, salida="visor", titulo=None, autor="", anio=No
     print("1/5 georreferenciando…"); tif = os.path.join(trabajo, "hoja_utm.tif"); georef(pdf, tif, dpi=300, res=4.0)
     print("2/5 textura de la hoja…"); tex, b = textura_hoja(tif, ancho=ancho_tex)
     Image.fromarray(tex).save(os.path.join(salida, "topo1988.jpg"), quality=78, optimize=True, progressive=True, subsampling="4:2:0")
-    print("3/5 relieve (AWS Terrarium)…"); dem = dem_terrarium(b, res=res_dem); h, w = dem.shape
+    dem = None; credito_dem = "AWS Terrain Tiles (SRTM)"
+    if fuente_dem == "gem15":
+        print("3/5 relieve (GEM-15, Google)…")
+        try: dem = dem_gem15(b, res=res_dem, trabajo=trabajo); credito_dem = "GEM-15 DTM 15 m © Google (CC BY 4.0)"
+        except Exception as e: print("  GEM-15 no disponible (", repr(e)[:90], "): se usa AWS Terrarium")
+    if dem is None: print("3/5 relieve (AWS Terrarium)…"); dem = dem_terrarium(b, res=res_dem)
+    h, w = dem.shape
     zmin, zmax = float(dem.min()), float(dem.max()); doff = math.floor(zmin) if zmin < 0 else 0
     q = np.clip(np.round((dem - doff) * 10), 0, 65535).astype(np.uint16)
     Image.fromarray(np.dstack([q >> 8, q & 255, np.zeros_like(q)]).astype(np.uint8)).save(os.path.join(salida, "dem.png"), optimize=True)
@@ -299,7 +338,7 @@ def preparar(hoja=None, pdf=None, salida="visor", titulo=None, autor="", anio=No
     if cerca: picos = [p for p in picos if p is not cerca[0]]
     lista = [mx] + [dict(n=p["n"], u=round(p["u"], 4), v=round(p["v"], 4), z=p["z"], s=p["s"]) for p in picos]
     cred = (f"Mapa: Instituto Cartográfico Militar RD / DMA, serie E733 hoja {info['hoja']}, ed. {info['anio']} (Perry-Castañeda Library, UT Austin)" if info
-            else "Mapa: hoja topográfica 1:50 000") + " · Relieve: AWS Terrain Tiles (SRTM) · Nombres: GeoNames" + (" · Ríos y pueblos: © colaboradores de OpenStreetMap" if osm else "") + (f" · Elaboración: {autor}" if autor else "")
+            else "Mapa: hoja topográfica 1:50 000") + f" · Relieve: {credito_dem} · Nombres: GeoNames" + (" · Ríos y pueblos: © colaboradores de OpenStreetMap" if osm else "") + (f" · Elaboración: {autor}" if autor else "")
     datos = dict(w=round(W_m / 1000, 3), h=round(H_m / 1000, 3), zmin=zmin, zmax=zmax, doff=doff, peaks=lista,
                  max=mx,
                  min={**dict(u=round(min(0.995, i_n / (w - 1)), 4), v=round(jn / (h - 1), 4), z=int(round(zmin)), s="DEM"), **(minimo or {})},
