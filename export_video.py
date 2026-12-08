@@ -39,13 +39,13 @@ def instalar_navegador():
 
 
 def _exportar_vuelo(visor, salida="vuelo", calidad="alta", ancho=None, alto=None, fps=None, supermuestreo=None, crf=None, preset=None,
-                    picos=7, seg_por_tramo=2.1, duracion=None, max_segundos=None, dof=False, rapido=True, ui=False,
+                    picos=7, seg_por_tramo=2.1, duracion=None, max_segundos=None, dof=True, rapido=True, ui=False,
                     three_local=None, mostrar_progreso=True, print=print):
     """visor: carpeta creada por pipeline.preparar. Devuelve la ruta del MP4.
     calidad: «borrador» (720p), «alta» (1080p, por defecto) o «maxima» (1080p a 30 fps con supermuestreo 1,5); cualquier parámetro suelto manda sobre la calidad.
     picos: cuántas cumbres visita (además de la más alta y la más baja). seg_por_tramo: segundos entre puntos de la ruta (menor = vuelo más rápido).
     duracion: segundos totales (comprime o alarga el recorrido); None = ritmo natural. max_segundos: corta el vuelo (solo pruebas).
-    dof: desenfoque de profundidad de campo (más cine, menos nitidez; apagado por defecto). rapido: sombras a 2048 px, calculadas una vez.
+    dof: desenfoque de profundidad de campo (necesario para que las tomas macro se vean cinematográficas; el lugar enfocado sale nítido). rapido: sombras a 2048 px, calculadas una vez.
     three_local: carpeta con `npm pack three@0.128.0` descomprimido, para trabajar sin internet."""
     from playwright.sync_api import sync_playwright
     q = dict(CALIDADES[calidad])
